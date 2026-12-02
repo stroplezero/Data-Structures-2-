@@ -6,12 +6,13 @@
 
 | 항목 | 내용 |
 |---|---|
-| 소스 파일 | `search_compare.c` (C, 표준 라이브러리만 사용) |
+| 소스 파일 | [`seq_vs_quick_binary_search.c`](https://github.com/stroplezero/Data-Structures-2-/blob/main/Project16/seq_vs_quick_binary_search.c) (C, 표준 라이브러리만 사용) |
 | 데이터 | `dataset_id_ascending.csv` (학생 **n = 32,033명**) |
 | 빌드 (Windows) | Visual Studio (Release/x64) |
 | 실행 | `search_compare dataset_id_ascending.csv [이름] [시드]` |
 | 실험 시드 | **4274829335** (재현하려면 소스의 `#define FIXED_SEED 4274829335u`로 설정) |
 > 같은 표를 재현하려면 FIXED_SEED를 위 시드로 설정하고 이름 인자 없이 실행해야 한다.
+> [seq_vs_quick_binary_search.c](https://github.com/stroplezero/Data-Structures-2-/blob/main/Project16/seq_vs_quick_binary_search.c)
 
 - 이름 비교는 대소문자를 구분하지 않으며, 정렬·순차 탐색·이진 탐색이 같은 비교 함수를 쓴다. 함수 1회 호출을 비교 1회로 센다.
 - 퀵 정렬은 median-of-three 피벗을 사용하고, 원본 배열은 정렬하지 않은 채 복사본만 정렬한다.

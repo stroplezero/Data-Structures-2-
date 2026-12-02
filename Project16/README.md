@@ -7,7 +7,7 @@
 | 항목 | 내용 |
 |---|---|
 | 소스 파일 | [`seq_vs_quick_binary_search.c`](https://github.com/stroplezero/Data-Structures-2-/blob/main/Project16/seq_vs_quick_binary_search.c) (C, 표준 라이브러리만 사용) |
-| 데이터 | `dataset_id_ascending.csv` (학생 **n = 32,033명**) |
+| 데이터 | `"dataset_id_ascending (1).csv"` (학생 **n = 32,033명**) |
 | 빌드 (Windows) | Visual Studio (Release/x64) |
 | 실행 | `search_compare dataset_id_ascending.csv [이름] [시드]` |
 | 실험 시드 | **4274829335** (재현하려면 소스의 `#define FIXED_SEED 4274829335u`로 설정) |

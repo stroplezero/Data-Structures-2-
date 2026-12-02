@@ -1,13 +1,6 @@
 /*
  * 순차 탐색 vs 퀵 정렬(median-of-three) + 이진 탐색 성능 비교
  *
- * 빌드 (Visual Studio 개발자 명령 프롬프트):  cl /utf-8 /O2 search_compare.c
- * 빌드 (MinGW gcc)                          :  gcc -O2 -o search_compare search_compare.c
- * 실행:  search_compare [CSV경로] [검색할이름] [난수시드]
- *        - CSV경로 생략 시 students.csv
- *        - 검색할이름 생략 시 프로그램이 데이터에서 '있는 이름'과 '없는 이름'을 임의로 골라 시연
- *        - 이름 비교는 영문 대소문자를 구분하지 않음 (liam == Liam)
- *
  * CSV 열 순서: ID, NAME, GENDER, KOREAN, ENGLISH, MATH  (첫 줄이 헤더여도 자동으로 건너뜀)
  */
 #define _CRT_SECURE_NO_WARNINGS
@@ -288,7 +281,7 @@ static long long idx_sum(const int *idx, int cnt)
     return s;
 }
 
-/* 이식성 있는 난수 (MSVC rand()는 최대 32767이라 12만 명 선택에 부족) */
+/* 이식성 있는 난수 */
 static unsigned int g_rng = 1u;
 static unsigned int next_rand(void)
 {
@@ -340,7 +333,8 @@ static const int g_checkpoints[] = {
  * ------------------------------------------------------------------ */
 int main(int argc, char *argv[])
 {
-    const char *path = (argc >= 2) ? argv[1] : "dataset_id_ascending (1).csv";
+    /* 실행 인자로 CSV 경로를 받고, 없으면 기본 파일명 사용 */
+    const char *path = (argc >= 2) ? argv[1] : "dataset_id_ascending (1).csv"; 
     Student *arr, **sorted;
     int *res_seq, *res_bin;
     int n = 0, i, k, cnt_s, cnt_b, cp = 0;
@@ -393,7 +387,7 @@ int main(int argc, char *argv[])
         }
     }
 
-    /* ---- 이름으로 검색하여 성적 출력 (인자가 없으면 임의로 선택) ---- */
+    /* ---- 이름으로 검색하여 성적 출력 ---- */
     {
         char demo_name[2][64];
         int d, ndemo;

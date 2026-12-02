@@ -19,6 +19,7 @@
  *   예) 결과창에 "Seed : 1734567890"이 나왔다면 아래를  #define FIXED_SEED 1734567890u  로 바꾸면 됨
  */
 #define FIXED_SEED 0u
+//#define FIXED_SEED 4274829335u (README의 결과 시드)
 
 typedef struct {
     char id[32];

@@ -340,7 +340,7 @@ static const int g_checkpoints[] = {
  * ------------------------------------------------------------------ */
 int main(int argc, char *argv[])
 {
-    const char *path = (argc >= 2) ? argv[1] : "students.csv";
+    const char *path = (argc >= 2) ? argv[1] : "dataset_id_ascending (1).csv";
     Student *arr, **sorted;
     int *res_seq, *res_bin;
     int n = 0, i, k, cnt_s, cnt_b, cp = 0;

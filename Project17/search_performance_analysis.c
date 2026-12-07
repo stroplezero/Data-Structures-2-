@@ -2,21 +2,6 @@
  * 보간 탐색(Interpolation Search)과 색인 검색(Indexed Search)의 성능 분석
  *  - 실행환경 : Windows 64bit (Visual Studio / MinGW-gcc 모두 컴파일 가능)
  *  - 탐색 기준 : 총점 = 국어 + 영어 + 수학
- *
- * [비교 횟수 측정 기준] (모든 알고리즘 공통)
- *  - "총점 값이 관여하는 비교" 1회를 비교 1회로 센다.
- *      예) key 와 a[i].total 의 비교, a[low].total 과 a[high].total 의 비교,
- *          key 와 색인표 최대 총점의 비교
- *  - 3-way 비교(작다/같다/크다)는 CMP() 매크로로 한 번에 수행하며 1회로 센다.
- *  - 반복문의 인덱스 비교(low <= high, i < n 등)는 세지 않는다.
- *  - 중복 총점 처리 : 키와 같은 원소를 하나 찾은 뒤 좌/우로 확장하여
- *    같은 총점의 학생을 모두 찾는다. 확장 시의 비교도 동일하게 센다.
- *
- * 컴파일 예)
- *   gcc -O2 -o search_analysis.exe search_analysis.c
- *   cl /O2 search_analysis.c
- * 실행 예)
- *   search_analysis.exe "dataset_id_ascending (1).csv"
  */
 #define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>

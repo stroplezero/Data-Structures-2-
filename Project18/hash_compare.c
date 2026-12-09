@@ -202,7 +202,7 @@ static void print_distribution(const char* name, HashFn h, int m) {
 }
 
 int main(int argc, char** argv) {
-    const char* path = argc > 1 ? argv[1] : "dataset_id_ascending_100_sampled_.csv";
+    const char* path = argc > 1 ? argv[1] : " dataset_id_ascending(100 sampled).csv";
     if (!load_csv(path)) { fprintf(stderr, "cannot read %s\n", path); return 1; }
     printf("Loaded %d students from %s\n", n, path);
 

@@ -1,7 +1,4 @@
-/* 해시 함수와 해시 테이블의 성능 비교 (Windows / Linux 모두 빌드 가능)
- * 빌드(MinGW): gcc -O2 -o hash_compare.exe hash_compare.c
- * 빌드(MSVC) : cl /O2 hash_compare.c
- * 실행: hash_compare.exe dataset_id_ascending_100_sampled_.csv
+/* 해시 함수와 해시 테이블의 성능 비교
  * CSV 형식: ID,NAME,GENDER,KOREAN_GRADE,ENGLISH_GRADE,MATH_GRADE (첫 줄 헤더)
  */
 #define _CRT_SECURE_NO_WARNINGS

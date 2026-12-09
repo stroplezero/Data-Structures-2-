@@ -34,25 +34,25 @@ static int nsub = 0;
 static char subj[MAX_SCORE][32];
 
 /* ---------- CSV 읽기 ---------- */
-static int is_number(const char *s) {
+static int is_number(const char* s) {
     if (!*s) return 0;
     for (; *s; s++) if (*s < '0' || *s > '9') return 0;
     return 1;
 }
-static void trim(char *s) {
-    char *p = s; while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
+static void trim(char* s) {
+    char* p = s; while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
     memmove(s, p, strlen(p) + 1);
     int l = (int)strlen(s);
-    while (l > 0 && (s[l-1]==' '||s[l-1]=='\t'||s[l-1]=='\r'||s[l-1]=='\n')) s[--l] = 0;
+    while (l > 0 && (s[l - 1] == ' ' || s[l - 1] == '\t' || s[l - 1] == '\r' || s[l - 1] == '\n')) s[--l] = 0;
 }
-static int load_csv(const char *path) {
-    FILE *f = fopen(path, "r");
+static int load_csv(const char* path) {
+    FILE* f = fopen(path, "r");
     if (!f) return 0;
     char line[512];
     int first = 1;
     while (fgets(line, sizeof line, f) && n < MAX_N) {
-        char *tok[3 + MAX_SCORE]; int nt = 0;
-        for (char *t = strtok(line, ","); t && nt < 3 + MAX_SCORE; t = strtok(NULL, ",")) {
+        char* tok[3 + MAX_SCORE]; int nt = 0;
+        for (char* t = strtok(line, ","); t && nt < 3 + MAX_SCORE; t = strtok(NULL, ",")) {
             trim(t); tok[nt++] = t;
         }
         if (nt < 4) continue;
@@ -60,21 +60,21 @@ static int load_csv(const char *path) {
             first = 0;
             if (!is_number(tok[0])) {            /* 헤더 줄 */
                 nsub = nt - 3;
-                for (int i = 0; i < nsub; i++) snprintf(subj[i], 32, "%s", tok[i+3]);
+                for (int i = 0; i < nsub; i++) snprintf(subj[i], 32, "%s", tok[i + 3]);
                 continue;
             }
         }
-        Student *s = &stu[n];
+        Student* s = &stu[n];
         s->id = strtoull(tok[0], NULL, 10);
         snprintf(s->name, sizeof s->name, "%s", tok[1]);
         snprintf(s->gender, sizeof s->gender, "%s", tok[2]);
         s->nscore = nt - 3; s->total = 0;
-        for (int i = 0; i < s->nscore; i++) { s->score[i] = atoi(tok[i+3]); s->total += s->score[i]; }
+        for (int i = 0; i < s->nscore; i++) { s->score[i] = atoi(tok[i + 3]); s->total += s->score[i]; }
         if (s->nscore > nsub) nsub = s->nscore;
         n++;
     }
     fclose(f);
-    for (int i = 0; i < nsub; i++) if (!subj[i][0]) snprintf(subj[i], 32, "Score%d", i+1);
+    for (int i = 0; i < nsub; i++) if (!subj[i][0]) snprintf(subj[i], 32, "Score%d", i + 1);
     return n;
 }
 
@@ -106,18 +106,18 @@ static unsigned h_fold(unsigned long long id, int m) {
 /* ---------- 해시 테이블 (버킷 m개 x 슬롯 s개, 선형 조사) ---------- */
 typedef struct {
     int m, s, cap;
-    int *slot;            /* 학생 인덱스, 비어 있으면 -1 */
+    int* slot;            /* 학생 인덱스, 비어 있으면 -1 */
 } Table;
 
-static void table_init(Table *t, int m, int s) {
+static void table_init(Table* t, int m, int s) {
     t->m = m; t->s = s; t->cap = m * s;
     t->slot = malloc(sizeof(int) * t->cap);
     for (int i = 0; i < t->cap; i++) t->slot[i] = -1;
 }
-static void table_free(Table *t) { free(t->slot); }
+static void table_free(Table* t) { free(t->slot); }
 
 /* 삽입: 충돌 횟수와 탐사 길이를 반환 (모두 들어가지 못하면 -1) */
-static int table_insert(Table *t, HashFn h, int idx, int *collisions) {
+static int table_insert(Table* t, HashFn h, int idx, int* collisions) {
     int pos = (int)h(stu[idx].id, t->m) * t->s;    /* 시작 버킷의 첫 슬롯 */
     for (int probe = 1; probe <= t->cap; probe++) {
         if (t->slot[pos] == -1) { t->slot[pos] = idx; return probe; }
@@ -126,7 +126,7 @@ static int table_insert(Table *t, HashFn h, int idx, int *collisions) {
     }
     return -1;
 }
-static int table_search(const Table *t, HashFn h, unsigned long long id) {
+static int table_search(const Table* t, HashFn h, unsigned long long id) {
     int pos = (int)h(id, t->m) * t->s;
     for (int probe = 0; probe < t->cap; probe++) {
         int v = t->slot[pos];
@@ -138,8 +138,8 @@ static int table_search(const Table *t, HashFn h, unsigned long long id) {
 }
 
 typedef struct { int collisions, maxprobe, failed; } Result;
-static Result build(Table *t, HashFn h, int m, int s) {
-    Result r = {0, 0, 0};
+static Result build(Table* t, HashFn h, int m, int s) {
+    Result r = { 0, 0, 0 };
     table_init(t, m, s);
     for (int i = 0; i < n; i++) {
         int p = table_insert(t, h, i, &r.collisions);
@@ -151,7 +151,7 @@ static Result build(Table *t, HashFn h, int m, int s) {
 /* ---------- 이진 탐색 ---------- */
 static unsigned long long sorted_id[MAX_N];
 static int sorted_idx[MAX_N];
-static int cmp_idx(const void *a, const void *b) {
+static int cmp_idx(const void* a, const void* b) {
     unsigned long long x = stu[*(int*)a].id, y = stu[*(int*)b].id;
     return (x > y) - (x < y);
 }
@@ -179,8 +179,8 @@ static double now_ns(void) {
 }
 
 /* 버킷별 키 개수 분포 (해시 값 기준) */
-static void print_distribution(const char *name, HashFn h, int m) {
-    int *cnt = calloc(m, sizeof(int));
+static void print_distribution(const char* name, HashFn h, int m) {
+    int* cnt = calloc(m, sizeof(int));
     for (int i = 0; i < n; i++) cnt[h(stu[i].id, m)]++;
     int maxc = 0, empty = 0;
     for (int b = 0; b < m; b++) { if (cnt[b] > maxc) maxc = cnt[b]; if (!cnt[b]) empty++; }
@@ -201,8 +201,8 @@ static void print_distribution(const char *name, HashFn h, int m) {
     free(cnt);
 }
 
-int main(int argc, char **argv) {
-    const char *path = argc > 1 ? argv[1] : "dataset_id_ascending_100_sampled_.csv";
+int main(int argc, char** argv) {
+    const char* path = argc > 1 ? argv[1] : "dataset_id_ascending_100_sampled_.csv";
     if (!load_csv(path)) { fprintf(stderr, "cannot read %s\n", path); return 1; }
     printf("Loaded %d students from %s\n", n, path);
 
@@ -210,18 +210,18 @@ int main(int argc, char **argv) {
     printf("\n[Experiment 1] Prime vs Non-Prime\n\n");
     printf("%-6s%-6s%-10s%s\n", "m", "s", "Capacity", "Collisions");
     printf("-----------------------------------\n");
-    int cfg[2][2] = {{101, 2}, {100, 2}};
+    int cfg[2][2] = { {101, 2}, {100, 2} };
     for (int k = 0; k < 2; k++) {
         Table t; Result r = build(&t, h_div, cfg[k][0], cfg[k][1]);
         printf("%-6d%-6d%-10d%d%s\n", cfg[k][0], cfg[k][1], t.cap, r.collisions,
-               r.failed ? "  (insert failed!)" : "");
+            r.failed ? "  (insert failed!)" : "");
         table_free(&t);
     }
 
     /* ===== Experiment 2 ===== */
     const int M = 101, S = 2;
-    struct { const char *name; HashFn fn; } hf[3] = {
-        {"Division", h_div}, {"Mid-Square", h_mid}, {"Folding", h_fold}};
+    struct { const char* name; HashFn fn; } hf[3] = {
+        {"Division", h_div}, {"Mid-Square", h_mid}, {"Folding", h_fold} };
     printf("\n[Experiment 2] Hash Functions (m=%d, s=%d, capacity=%d)\n\n", M, S, M * S);
     printf("%-13s%-12s%s\n", "Method", "Collisions", "Max Probe Length");
     printf("--------------------------------------------\n");
@@ -242,7 +242,7 @@ int main(int argc, char **argv) {
     unsigned long long key = stu[rand() % n].id;
     const long K = 1000000;
     volatile int sink = 0;
-    (void)sink;
+    volatile unsigned long long vkey = key;   /* 루프마다 키를 다시 읽게 해 컴파일러가 검색을 한 번만 하도록 최적화하는 것을 막음 */
 
     printf("\n[Experiment 3] Search Performance\n\n");
     int hi = table_search(&t, h_div, key);
@@ -255,11 +255,11 @@ int main(int argc, char **argv) {
     printf("Searches : %ld\n\n", K);
 
     double t0 = now_ns();
-    for (long i = 0; i < K; i++) sink += table_search(&t, h_div, key);
+    for (long i = 0; i < K; i++) sink += table_search(&t, h_div, vkey);
     double hash_total = now_ns() - t0;
 
     t0 = now_ns();
-    for (long i = 0; i < K; i++) sink += bsearch_id(key);
+    for (long i = 0; i < K; i++) sink += bsearch_id(vkey);
     double bin_total = now_ns() - t0;
 
     printf("%-15s%-18s%s\n", "Method", "Total Time", "Average Time");
